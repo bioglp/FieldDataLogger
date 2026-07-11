@@ -1090,7 +1090,7 @@
         function exportJSON() {
             const records = localStorage.getItem('field_records') || '[]';
             const blob = new Blob([records], { type: 'application/json' });
-            downloadBlob(blob, `export_data_${new Date().toISOString().slice(0,10)}.json`);
+            downloadBlob(blob, `FDL_export_data_${new Date().toISOString().slice(0,10)}.json`);
         }
 
         function importJSON(event) {
