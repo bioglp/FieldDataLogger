@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="FDL Logger">
+    <title>Field Data Logger</title>
+    
+    <link rel="apple-touch-icon" id="apple-icon">
+    <link rel="icon" type="image/png" id="favicon">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        :root {
+            --bg: #0f1117;
+            --surface: #1c1f2b;
+            --surface2: #252836;
+            --accent-blue: #4f8ef7;
+            --accent-yellow: #f1c40f;
+            --accent-red: #e06c75;
+            --accent: var(--accent-blue); /* Default iniziale */
+            --accent2: #e06c75;
+            --green: #56b365;
+            --text: #e8eaf0;
+            --muted: #8b90a0;
+            --border: #2e3245;
+            --radius: 12px;
+            --shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        
+        body.light {
+            --bg: #f0f2f5;
+            --surface: #ffffff;
+            --surface2: #e8eaf0;
+            --accent-blue: #2d6fd4;
+            --accent-yellow: #d4ac0d;
+            --accent-red: #c0392b;
+            --accent: var(--accent-blue);
+            --accent2: #c0392b;
+            --green: #27804f;
+            --text: #1a1d2e;
+            --muted: #6b7080;
+            --border: #d0d4e0;
+            --shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+            min-height: 100vh;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .app-icon {
+            width: 32px;
+            height: 32px;
+            background-color: var(--green);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        header h1 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .theme-toggle {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-size: 14px;
+            cursor: pointer;
+            color: var(--muted);
+            user-select: none;
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 14px 10px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        .tab.active-new {
+            color: var(--accent-blue);
+            border-bottom-color: var(--accent-blue);
+        }
+        .tab.active-history {
+            color: var(--accent-yellow);
+            border-bottom-color: var(--accent-yellow);
+        }
+        .tab.active-export {
+            color: var(--accent-red);
+            border-bottom-color: var(--accent-red);
+        }
+
+        .container {
+            padding: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .card-title-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+        }
+
+        .btn-more {
+            background: var(--surface2);
+            color: var(--accent);
+            border: 1px solid var(--border);
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+            width: 100%;
+            display: block;
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 4px;
+            font-weight: 500;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        input, select {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            -webkit-appearance: none;
+            appearance: none;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 10px;
+            font-size: 16px;
+            color: var(--text);
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent);
+        }
+
+        .collapsible-content {
+            display: none;
+            margin-top: 14px;
+            border-top: 1px dashed var(--border);
+            padding-top: 14px;
+        }
+
+        .collapsible-content.expanded {
+            display: block;
+        }
+
+        .geo-btn {
+            background: rgba(79, 142, 247, 0.15);
+            color: var(--accent-blue);
+            border: 1px solid var(--border);
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            width: 100%;
+            height: 41px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .record-edit-panel .geo-btn {
+            background: rgba(241, 196, 15, 0.15);
+            color: var(--accent-yellow);
+        }
+        body.light .record-edit-panel .geo-btn {
+            color: var(--accent-yellow);
+        }
+
+        .weather-selector {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .weather-option {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 4px;
+            text-align: center;
+            cursor: pointer;
+            background: var(--surface2);
+            color: var(--muted);
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .weather-option input {
+            display: none;
+        }
+
+        .weather-option .icon {
+            font-size: 20px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .weather-option span {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .weather-option.selected {
+            background: rgba(79, 142, 247, 0.15);
+            border-color: var(--accent-blue);
+            color: var(--text);
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            align-items: end;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            border-radius: var(--radius);
+            border: none;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            background: var(--accent-blue);
+            color: #fff;
+            transition: opacity 0.2s;
+            box-shadow: 0 4px 12px rgba(79, 142, 247, 0.3);
+        }
+        .btn-submit:active { opacity: 0.8; }
+
+        .btn-export {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin: 12px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+            text-align: center;
+        }
+
+        .btn-csv { background-color: var(--green); }
+        .btn-json { background-color: #17a2b8; }
+        
+        .restore-dropzone {
+            border: 2px dashed var(--border);
+            background: var(--surface2);
+            border-radius: var(--radius);
+            padding: 24px 16px;
+            margin: 20px 0;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        
+        .restore-dropzone:active {
+            border-color: var(--accent-red);
+            background: rgba(224, 108, 117, 0.05);
+        }
+
+        .restore-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .restore-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent-red);
+        }
+        
+        .btn-danger {
+            background-color: transparent;
+            border: 1px solid var(--accent2);
+            color: var(--accent2);
+            margin: 0;
+        }
+
+        .swipe-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--radius);
+            margin-bottom: 12px;
+            box-shadow: var(--shadow);
+            touch-action: pan-y;
+        }
+
+        .swipe-btn-delete {
+            position: absolute;
+            top: 0;
+            right: 0;
+            height: 100%;
+            width: 80px;
+            background-color: var(--accent2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            z-index: 1;
+            border-radius: 0 var(--radius) var(--radius) 0;
+        }
+
+        .record-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            position: relative;
+            z-index: 2;
+            transition: transform 0.2s ease-out, border-color 0.2s ease;
+            cursor: pointer;
+        }
+
+        /* Cambia il bordo in giallo quando contiene un pannello di modifica aperto */
+        .record-card:has(.record-edit-panel.expanded) {
+            border-color: var(--accent-yellow);
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .record-title {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--text);
+        }
+
+        .record-meta {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .record-details {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        .record-edit-panel {
+            display: none;
+            background: var(--surface2);
+            border-top: 1px solid var(--border);
+            padding: 14px;
+            margin-top: 10px;
+            border-radius: 8px;
+        }
+
+        .record-edit-panel.expanded {
+            display: block;
+        }
+
+        .btn-update {
+            background: var(--accent-yellow);
+            color: #1a1d2e;
+            border: none;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 8px;
+        }
+        body.light .btn-update {
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <datalist id="sitesDatalist"></datalist>
+    <datalist id="locationsDatalist"></datalist>
+
+    <header>
+        <div class="header-left">
+            <div class="app-icon">FDL</div>
+            <h1>Field Data Logger</h1>
+        </div>
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙</button>
+    </header>
+
+    <div class="tabs">
+        <div id="tab-btn-new" class="tab active active-new" onclick="switchTab('tab-new', this, 'blue')">+ NEW</div>
+        <div id="tab-btn-history" class="tab" onclick="switchTab('tab-history', this, 'yellow')">HISTORY</div>
+        <div id="tab-btn-export" class="tab" onclick="switchTab('tab-export', this, 'red')">EXPORT</div>
+    </div>
+
+    <div class="container">
+        <section id="tab-new" class="tab-content active">
+            <form id="dataForm" onsubmit="saveRecord(event)">
+                
+                <div class="card">
+                    <div class="card-title-container">
+                        <div class="card-title">Stazione & Condizioni Meteo</div>
+                        <button type="button" class="btn-more" onclick="toggleLocationDetails(this)">More</button>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label for="site">Site</label>
+                        <input type="text" id="site" required placeholder="" list="sitesDatalist" autocomplete="off">
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 4px;">
+                        <label>Weather</label>
+                        <div class="weather-selector">
+                            <label class="weather-option selected" onclick="selectWeather(this, 'Sunny')">
+                                <span class="icon">☀️</span><span>Sunny</span>
+                                <input type="radio" name="weather" value="Sunny" checked>
+                            </label>
+                            <label class="weather-option" onclick="selectWeather(this, 'Partly')">
+                                <span class="icon">⛅</span><span>Partly</span>
+                                <input type="radio" name="weather" value="Partly">
+                            </label>
+                            <label class="weather-option" onclick="selectWeather(this, 'Cloudy')">
+                                <span class="icon">☁️</span><span>Cloudy</span>
+                                <input type="radio" name="weather" value="Cloudy">
+                            </label>
+                            <label class="weather-option" onclick="selectWeather(this, 'Rain')">
+                                <span class="icon">🌧️</span><span>Rain</span>
+                                <input type="radio" name="weather" value="Rain">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div id="locationDetails" class="collapsible-content">
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <input type="text" id="location" placeholder="" list="locationsDatalist" autocomplete="off">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="date">Date & Time</label>
+                            <input type="datetime-local" id="date">
+                        </div>
+
+                        <div class="grid-3" style="margin-bottom: 14px;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="latitude">Latitude</label>
+                                <input type="number" id="latitude" step="any" placeholder="43.1234">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="longitude">Longitude</label>
+                                <input type="number" id="longitude" step="any" placeholder="12.1234">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <button type="button" class="geo-btn" onclick="getLocation('latitude', 'longitude')">GPS</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title-container">
+                        <div class="card-title">Parametri Chimico-Fisici</div>
+                    </div>
+                    
+                    <div class="grid-3" style="margin-bottom: 10px;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="ph">pH</label>
+                            <input type="number" id="ph" step="0.001" min="0" max="14">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="doMg">DO (mg/L)</label>
+                            <input type="number" id="doMg" step="0.001">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="doPct">DO (%)</label>
+                            <input type="number" id="doPct" step="0.001">
+                        </div>
+                    </div>
+
+                    <div class="grid-3" style="margin-bottom: 10px;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="waterTemp">Water Temp (°C)</label>
+                            <input type="number" id="waterTemp" step="any">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="airTemp">Air Temp (°C)</label>
+                            <input type="number" id="airTemp" step="any">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="wind">Wind (m/s)</label>
+                            <input type="number" id="wind" step="any">
+                        </div>
+                    </div>
+
+                    <div class="grid-3" style="margin-bottom: 4px;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="humidity">Humidity (%)</label>
+                            <input type="number" id="humidity" min="0" max="100" step="any">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="dewPoint">Dew Point (°C)</label>
+                            <input type="number" id="dewPoint" step="any">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label for="pressure">Pressure (hPa)</label>
+                            <input type="number" id="pressure" step="any">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">SALVA RECORD</button>
+            </form>
+        </section>
+
+        <section id="tab-history" class="tab-content">
+            <div id="historyList"></div>
+        </section>
+
+        <section id="tab-export" class="tab-content">
+            <div class="card" style="text-align: center; padding: 20px;">
+                <div class="card-title-container" style="justify-content: center;">
+                    <div class="card-title">Backup & Ripristino Dati</div>
+                </div>
+                <p style="margin: 0 0 20px 0; font-size: 13px; color: var(--muted); line-height: 1.5;">Esporta l'intero database locale o effettua il ripristino tramite un file JSON precedentemente salvato.</p>
+                
+                <button class="btn-export btn-csv" onclick="exportCSV()">Esporta in CSV</button>
+                <button class="btn-export btn-json" onclick="exportJSON()">Esporta in JSON</button>
+                
+                <div class="restore-dropzone" onclick="document.getElementById('fileInput').click()">
+                    <span class="restore-icon">📥</span>
+                    <span class="restore-text">Tap to restore from JSON backup</span>
+                </div>
+                <input type="file" id="fileInput" accept=".json" style="display: none;" onchange="importJSON(event)">
+
+                <div style="margin-top: 20px; text-align: left;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px;">
+                        <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--accent2); letter-spacing: 0.5px;">Danger zone</span>
+                        <button type="button" class="btn-more" style="color: var(--accent2); border-color: var(--accent2); background: rgba(224, 108, 117, 0.05);" onclick="toggleDangerZone(this)">Show Danger</button>
+                    </div>
+                    
+                    <div id="dangerZoneCollapse" class="collapsible-content" style="padding-top: 10px;">
+                        <button class="btn-export btn-danger" onclick="clearDatabase()">Cancella Database</button>
+                    </div>
+                </div>
+
+                <div style="text-align:center;color:var(--muted);font-size:12px;margin-top:24px">by Gianandrea La Porta - v. 1.6</div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        function updateAppIcons() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 180;
+            canvas.height = 180;
+            const ctx = canvas.getContext('2d');
+            
+            ctx.fillStyle = '#56b365';
+            const r = 40; 
+            ctx.beginPath();
+            ctx.moveTo(r, 0);
+            ctx.lineTo(180 - r, 0);
+            ctx.quadraticCurveTo(180, 0, 180, r);
+            ctx.lineTo(180, 180 - r);
+            ctx.quadraticCurveTo(180, 180, 180 - r, 180);
+            ctx.lineTo(r, 180);
+            ctx.quadraticCurveTo(0, 180, 0, 180 - r);
+            ctx.lineTo(0, r);
+            ctx.quadraticCurveTo(0, 0, r, 0);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 56px -apple-system, BlinkMacSystemFont, "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('FDL', 90, 93);
+            
+            const pngDataUrl = canvas.toDataURL('image/png');
+            
+            const appleIconEl = document.getElementById('apple-icon');
+            const faviconEl = document.getElementById('favicon');
+            
+            if (appleIconEl) appleIconEl.href = pngDataUrl;
+            if (faviconEl) faviconEl.href = pngDataUrl;
+        }
+        
+        updateAppIcons();
+
+        function updateAutocompletes() {
+            const records = JSON.parse(localStorage.getItem('field_records')) || [];
+            
+            const uniqueSites = [...new Set(records.map(r => r.site).filter(site => site && site.trim() !== ''))];
+            const siteDatalist = document.getElementById('sitesDatalist');
+            if (siteDatalist) {
+                siteDatalist.innerHTML = uniqueSites.map(site => `<option value="${escapeHtml(site)}">`).join('');
+            }
+
+            const uniqueLocations = [...new Set(records.map(r => r.location).filter(loc => loc && loc.trim() !== ''))];
+            const locDatalist = document.getElementById('locationsDatalist');
+            if (locDatalist) {
+                locDatalist.innerHTML = uniqueLocations.map(loc => `<option value="${escapeHtml(loc)}">`).join('');
+            }
+        }
+
+        updateAutocompletes();
+
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        document.getElementById('date').value = now.toISOString().slice(0, 16);
+
+        function toggleLocationDetails(btn) {
+            const content = document.getElementById('locationDetails');
+            if (content.classList.contains('expanded')) {
+                content.classList.remove('expanded');
+                btn.textContent = "More";
+                btn.style.color = "var(--accent)";
+            } else {
+                content.classList.add('expanded');
+                btn.textContent = "Less";
+                btn.style.color = "var(--muted)";
+            }
+        }
+
+        function toggleDangerZone(btn) {
+            const content = document.getElementById('dangerZoneCollapse');
+            if (content.classList.contains('expanded')) {
+                content.classList.remove('expanded');
+                btn.textContent = "Show Danger";
+            } else {
+                content.classList.add('expanded');
+                btn.textContent = "Hide Danger";
+            }
+        }
+
+        function switchTab(tabId, element, accentType) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(item => {
+                item.classList.remove('active', 'active-new', 'active-history', 'active-export');
+            });
+            
+            document.getElementById(tabId).classList.add('active');
+            element.classList.add('active');
+            
+            if(accentType === 'blue') {
+                element.classList.add('active-new');
+                document.documentElement.style.setProperty('--accent', 'var(--accent-blue)');
+            } else if(accentType === 'yellow') {
+                element.classList.add('active-history');
+                document.documentElement.style.setProperty('--accent', 'var(--accent-yellow)');
+            } else if(accentType === 'red') {
+                element.classList.add('active-export');
+                document.documentElement.style.setProperty('--accent', 'var(--accent-red)');
+            }
+
+            const moreBtn = document.querySelector('.btn-more');
+            if (moreBtn && !document.getElementById('locationDetails').classList.contains('expanded')) {
+                moreBtn.style.color = "var(--accent)";
+            }
+
+            if(tabId === 'tab-history') {
+                renderHistory();
+            }
+        }
+
+        function selectWeather(element, value) {
+            document.querySelectorAll('.weather-option').forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            element.querySelector('input').checked = true;
+        }
+
+        function getLocation(latId, lonId) {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        document.getElementById(latId).value = position.coords.latitude.toFixed(6);
+                        document.getElementById(lonId).value = position.coords.longitude.toFixed(6);
+                    },
+                    (error) => { alert("Impossibile ottenere la posizione: " + error.message); },
+                    { enableHighAccuracy: true }
+                );
+            } else {
+                alert("Geolocalizzazione non supportata dal browser.");
+            }
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.getElementById('themeToggle');
+            if (body.classList.contains('light')) {
+                body.classList.remove('light');
+                btn.textContent = '🌙';
+            } else {
+                body.classList.add('light');
+                btn.textContent = '☀️';
+            }
+        }
+
+        function saveRecord(e) {
+            e.preventDefault();
+
+            const record = {
+                id: Date.now(),
+                site: document.getElementById('site').value,
+                location: document.getElementById('location').value,
+                date: document.getElementById('date').value,
+                latitude: document.getElementById('latitude').value,
+                longitude: document.getElementById('longitude').value,
+                weather: document.querySelector('input[name="weather"]:checked').value,
+                ph: document.getElementById('ph').value,
+                doMg: document.getElementById('doMg').value,
+                doPct: document.getElementById('doPct').value,
+                waterTemp: document.getElementById('waterTemp').value,
+                airTemp: document.getElementById('airTemp').value,
+                wind: document.getElementById('wind').value,
+                humidity: document.getElementById('humidity').value,
+                dewPoint: document.getElementById('dewPoint').value,
+                pressure: document.getElementById('pressure').value
+            };
+
+            let records = JSON.parse(localStorage.getItem('field_records')) || [];
+            records.unshift(record);
+            localStorage.setItem('field_records', JSON.stringify(records));
+
+            alert('Record salvato con successo!');
+            document.getElementById('dataForm').reset();
+            
+            const resetNow = new Date();
+            resetNow.setMinutes(resetNow.getMinutes() - resetNow.getTimezoneOffset());
+            document.getElementById('date').value = resetNow.toISOString().slice(0, 16);
+            
+            document.querySelectorAll('.weather-option').forEach(opt => opt.classList.remove('selected'));
+            const defaultWeather = document.querySelector('.weather-option');
+            if(defaultWeather) {
+                defaultWeather.classList.add('selected');
+                defaultWeather.querySelector('input').checked = true;
+            }
+
+            updateAutocompletes();
+        }
+
+        let startX = 0;
+        let currentX = 0;
+        let isSwiping = false;
+
+        function renderHistory() {
+            const container = document.getElementById('historyList');
+            const records = JSON.parse(localStorage.getItem('field_records')) || [];
+            
+            if(records.length === 0) {
+                container.innerHTML = '<p style="text-align:center; padding:40px; opacity:0.5; font-size:14px;">Nessun record registrato.</p>';
+                return;
+            }
+
+            const weatherIcons = { Sunny: '☀️', Partly: '⛅', Cloudy: '☁️', Rain: '🌧️' };
+
+            container.innerHTML = records.map(r => `
+                <div class="swipe-container" id="container-${r.id}">
+                    <div class="swipe-btn-delete" onclick="deleteRecord(${r.id})">Elimina</div>
+                    <div class="record-card" id="card-${r.id}">
+                        <div class="record-header">
+                            <span class="record-title">${escapeHtml(r.site)}</span>
+                            <span style="font-size: 1.4rem;">${weatherIcons[r.weather] || '❓'}</span>
+                        </div>
+                        <div class="record-meta">
+                            ${r.location ? `📍 ${escapeHtml(r.location)} | ` : ''}${r.date ? r.date.replace('T', ' ') : '—'}
+                        </div>
+                        <div class="record-details">
+                            ${r.ph ? `pH: <strong>${r.ph}</strong> ` : ''}
+                            ${r.doMg ? `| DO: <strong>${r.doMg} mg/L</strong> ` : ''}
+                            ${r.doPct ? `| DO: <strong>${r.doPct}%</strong> ` : ''}
+                            <br>
+                            ${r.waterTemp ? `H₂O: <strong>${r.waterTemp}°C</strong> ` : ''} 
+                            ${r.airTemp ? `| Aria: <strong>${r.airTemp}°C</strong> ` : ''}
+                            ${r.wind ? `| Vento: <strong>${r.wind} m/s</strong> ` : ''}
+                        </div>
+                        
+                        <div class="record-edit-panel" id="edit-panel-${r.id}" onclick="event.stopPropagation()">
+                            <div class="form-group">
+                                <label>Site</label>
+                                <input type="text" id="edit-site-${r.id}" value="${escapeHtml(r.site)}" list="sitesDatalist" autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label>Location</label>
+                                <input type="text" id="edit-location-${r.id}" value="${escapeHtml(r.location)}" list="locationsDatalist" autocomplete="off">
+                            </div>
+                            <div class="form-group">
+                                <label>Date & Time</label>
+                                <input type="datetime-local" id="edit-date-${r.id}" value="${r.date}">
+                            </div>
+                            
+                            <div class="grid-3" style="margin-bottom: 14px;">
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>Latitude</label>
+                                    <input type="number" step="any" id="edit-lat-${r.id}" value="${r.latitude}">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>Longitude</label>
+                                    <input type="number" step="any" id="edit-lon-${r.id}" value="${r.longitude}">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <button type="button" class="geo-btn" onclick="getLocation('edit-lat-${r.id}', 'edit-lon-${r.id}')">📍 GPS</button>
+                                </div>
+                            </div>
+                            
+                            <div class="grid-3" style="margin-bottom: 10px;">
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>pH</label>
+                                    <input type="number" step="0.001" id="edit-ph-${r.id}" value="${r.ph}">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>DO (mg/L)</label>
+                                    <input type="number" step="0.001" id="edit-domg-${r.id}" value="${r.doMg}">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>DO (%)</label>
+                                    <input type="number" step="0.001" id="edit-dopct-${r.id}" value="${r.doPct}">
+                                </div>
+                            </div>
+                            <div class="grid-3" style="margin-bottom: 10px;">
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>W. Temp (°C)</label>
+                                    <input type="number" step="any" id="edit-wtemp-${r.id}" value="${r.waterTemp}">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>A. Temp (°C)</label>
+                                    <input type="number" step="any" id="edit-atemp-${r.id}" value="${r.airTemp}">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>Wind (m/s)</label>
+                                    <input type="number" step="any" id="edit-wind-${r.id}" value="${r.wind}">
+                                </div>
+                            </div>
+                            <div class="grid-3">
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>Hum. (%)</label>
+                                    <input type="number" id="edit-humidity-${r.id}" value="${r.humidity}">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>Dew P. (°C)</label>
+                                    <input type="number" step="any" id="edit-dewpoint-${r.id}" value="${r.dewPoint}">
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>Press. (hPa)</label>
+                                    <input type="number" step="any" id="edit-pressure-${r.id}" value="${r.pressure}">
+                                </div>
+                            </div>
+                            <button class="btn-update" onclick="updateRecord(${r.id})">AGGIORNA RECORD</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            records.forEach(r => {
+                const card = document.getElementById(`card-${r.id}`);
+                if(card) {
+                    card.addEventListener('touchstart', (e) => handleTouchStart(e, r.id), {passive: true});
+                    card.addEventListener('touchmove', (e) => handleTouchMove(e, r.id), {passive: true});
+                    card.addEventListener('touchend', (e) => handleTouchEnd(e, r.id), {passive: true});
+                    card.addEventListener('click', (e) => toggleEditPanel(e, r.id));
+                }
+            });
+        }
+
+        function handleTouchStart(e, id) {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            currentX = startX;
+            isSwiping = false;
+            wasSwipeGesture = false;
+
+            document.querySelectorAll('.record-card').forEach(c => {
+                if (c.id !== `card-${id}`) c.style.transform = 'translateX(0px)';
+            });
+        }
+
+        function handleTouchMove(e, id) {
+            const touch = e.touches[0];
+            const diffX = touch.clientX - startX;
+            const diffY = touch.clientY - startY;
+
+            if (Math.abs(diffY) > Math.abs(diffX)) return;
+            if (Math.abs(diffX) < 12) return;
+
+            isSwiping = true;
+            currentX = touch.clientX;
+
+            const card = document.getElementById(`card-${id}`);
+            card.style.transition = 'none';
+
+            if (diffX < 0) {
+                card.style.transform = `translateX(${Math.max(diffX, -80)}px)`;
+            }
+        }
+
+        function handleTouchEnd(e, id) {
+            const card = document.getElementById(`card-${id}`);
+            const diffX = currentX - startX;
+
+            card.style.transition = 'transform 0.15s ease';
+
+            if (isSwiping && diffX < -50) {
+                card.style.transform = 'translateX(-80px)';
+                wasSwipeGesture = true;
+            } else {
+                card.style.transform = 'translateX(0px)';
+            }
+
+            setTimeout(() => { wasSwipeGesture = false; }, 150);
+            isSwiping = false;
+        }
+
+        function toggleEditPanel(event, id) {
+            if (wasSwipeGesture) return;
+
+            const card = document.getElementById(`card-${id}`);
+            if (card.style.transform && card.style.transform !== 'translateX(0px)') return;
+
+            const panel = document.getElementById(`edit-panel-${id}`);
+            const isExpanded = panel.classList.contains('expanded');
+
+            document.querySelectorAll('.record-edit-panel').forEach(p => p.classList.remove('expanded'));
+
+            if (!isExpanded) panel.classList.add('expanded');
+        }
+
+        function updateRecord(id) {
+            let records = JSON.parse(localStorage.getItem('field_records')) || [];
+            const index = records.findIndex(r => r.id === id);
+            
+            if(index !== -1) {
+                records[index].site = document.getElementById(`edit-site-${id}`).value;
+                records[index].location = document.getElementById(`edit-location-${id}`).value;
+                records[index].date = document.getElementById(`edit-date-${id}`).value;
+                records[index].latitude = document.getElementById(`edit-lat-${id}`).value;
+                records[index].longitude = document.getElementById(`edit-lon-${id}`).value;
+                records[index].ph = document.getElementById(`edit-ph-${id}`).value;
+                records[index].doMg = document.getElementById(`edit-domg-${id}`).value;
+                records[index].doPct = document.getElementById(`edit-dopct-${id}`).value;
+                records[index].waterTemp = document.getElementById(`edit-wtemp-${id}`).value;
+                records[index].airTemp = document.getElementById(`edit-atemp-${id}`).value;
+                records[index].wind = document.getElementById(`edit-wind-${id}`).value;
+                records[index].humidity = document.getElementById(`edit-humidity-${id}`).value;
+                records[index].dewPoint = document.getElementById(`edit-dewpoint-${id}`).value;
+                records[index].pressure = document.getElementById(`edit-pressure-${id}`).value;
+                
+                localStorage.setItem('field_records', JSON.stringify(records));
+                alert('Record aggiornato con successo!');
+                updateAutocompletes();
+                renderHistory();
+            }
+        }
+
+        function deleteRecord(id) {
+            if(confirm("Vuoi eliminare definitivamente questo record?")) {
+                let records = JSON.parse(localStorage.getItem('field_records')) || [];
+                records = records.filter(r => r.id !== id);
+                localStorage.setItem('field_records', JSON.stringify(records));
+                updateAutocompletes();
+                renderHistory();
+            } else {
+                const card = document.getElementById(`card-${id}`);
+                if(card) card.style.transform = 'translateX(0px)';
+            }
+        }
+
+        function escapeHtml(str) {
+            return str ? str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;") : '';
+        }
+
+        function exportJSON() {
+            const records = localStorage.getItem('field_records') || '[]';
+            const blob = new Blob([records], { type: 'application/json' });
+            downloadBlob(blob, `export_data_${new Date().toISOString().slice(0,10)}.json`);
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (!Array.isArray(importedData)) {
+                        alert("Errore: Il file JSON deve contenere un array di record valido.");
+                        return;
+                    }
+                    const mode = confirm("Vuoi AGGIUNGERE i dati importati a quelli esistenti?\n\n[OK] per unirli\n[Annulla] per sovrascrivere l'intero database locale.");
+                    let currentRecords = JSON.parse(localStorage.getItem('field_records')) || [];
+                    
+                    if (mode) {
+                        const existingIds = new Set(currentRecords.map(r => r.id));
+                        const uniqueNewRecords = importedData.filter(r => !existingIds.has(r.id));
+                        currentRecords = uniqueNewRecords.concat(currentRecords);
+                    } else {
+                        currentRecords = importedData;
+                    }
+
+                    localStorage.setItem('field_records', JSON.stringify(currentRecords));
+                    alert(`Importazione completata! Caricati ${importedData.length} record.`);
+                    updateAutocompletes();
+                    renderHistory();
+                } catch (err) {
+                    alert("Errore durante la lettura del file JSON.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function exportCSV() {
+            const records = JSON.parse(localStorage.getItem('field_records')) || [];
+            if(records.length === 0) {
+                alert("Nessun dato da esportare.");
+                return;
+            }
+            const headers = ["id", "site", "location", "date", "latitude", "longitude", "weather", "ph", "doMg", "doPct", "waterTemp", "airTemp", "wind", "humidity", "dewPoint", "pressure"];
+            let csvRows = [headers.join(',')];
+
+            for(const row of records) {
+                const values = headers.map(header => `"${String(row[header] || '').replace(/"/g, '""')}"`);
+                csvRows.push(values.join(','));
+            }
+            const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            downloadBlob(blob, `export_data_${new Date().toISOString().slice(0,10)}.csv`);
+        }
+
+        function downloadBlob(blob, filename) {
+            const link = document.createElement("a");
+            if (link.download !== undefined) {
+                const url = URL.createObjectURL(blob);
+                link.setAttribute("href", url);
+                link.setAttribute("download", filename);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        function clearDatabase() {
+            if(confirm("Sei sicuro di voler cancellare TUTTI i dati salvati? Questa azione è irreversibile.")) {
+                localStorage.removeItem('field_records');
+                updateAutocompletes();
+                renderHistory();
+                alert("Database svuotato.");
+            }
+        }
+    </script>
+</body>
+</html>

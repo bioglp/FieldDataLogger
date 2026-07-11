@@ -561,6 +561,11 @@
                                 <button type="button" class="geo-btn" onclick="getLocation('latitude', 'longitude')">GPS</button>
                             </div>
                         </div>
+
+                        <div class="form-group">
+                            <label for="notes">Notes</label>
+                            <input type="text" id="notes" placeholder="Note aggiuntive...">
+                        </div>
                     </div>
                 </div>
 
@@ -822,7 +827,8 @@
                 wind: document.getElementById('wind').value,
                 humidity: document.getElementById('humidity').value,
                 dewPoint: document.getElementById('dewPoint').value,
-                pressure: document.getElementById('pressure').value
+                pressure: document.getElementById('pressure').value,
+                notes: document.getElementById('notes').value // SALVATAGGIO NOTA
             };
 
             let records = JSON.parse(localStorage.getItem('field_records')) || [];
@@ -880,6 +886,7 @@
                             ${r.waterTemp ? `H₂O: <strong>${r.waterTemp}°C</strong> ` : ''} 
                             ${r.airTemp ? `| Aria: <strong>${r.airTemp}°C</strong> ` : ''}
                             ${r.wind ? `| Vento: <strong>${r.wind} m/s</strong> ` : ''}
+                            ${r.notes ? `<br>📝 <strong>${escapeHtml(r.notes)}</strong>` : ''}
                         </div>
                         
                         <div class="record-edit-panel" id="edit-panel-${r.id}" onclick="event.stopPropagation()">
@@ -951,6 +958,10 @@
                                     <label>Press. (hPa)</label>
                                     <input type="number" step="any" id="edit-pressure-${r.id}" value="${r.pressure}">
                                 </div>
+                            </div>
+                            <div class="form-group" style="margin-top: 10px;">
+                                <label>Notes</label>
+                                <input type="text" id="edit-notes-${r.id}" value="${escapeHtml(r.notes || '')}">
                             </div>
                             <button class="btn-update" onclick="updateRecord(${r.id})">AGGIORNA RECORD</button>
                         </div>
@@ -1050,6 +1061,7 @@
                 records[index].humidity = document.getElementById(`edit-humidity-${id}`).value;
                 records[index].dewPoint = document.getElementById(`edit-dewpoint-${id}`).value;
                 records[index].pressure = document.getElementById(`edit-pressure-${id}`).value;
+                records[index].notes = document.getElementById(`edit-notes-${id}`).value; // AGGIORNAMENTO NOTA
                 
                 localStorage.setItem('field_records', JSON.stringify(records));
                 alert('Record aggiornato con successo!');
@@ -1121,7 +1133,8 @@
                 alert("Nessun dato da esportare.");
                 return;
             }
-            const headers = ["id", "site", "location", "date", "latitude", "longitude", "weather", "ph", "doMg", "doPct", "waterTemp", "airTemp", "wind", "humidity", "dewPoint", "pressure"];
+            // AGGIORNAMENTO HEADER ESPORTAZIONE
+            const headers = ["id", "site", "location", "date", "latitude", "longitude", "weather", "ph", "doMg", "doPct", "waterTemp", "airTemp", "wind", "humidity", "dewPoint", "pressure", "notes"];
             let csvRows = [headers.join(',')];
 
             for(const row of records) {
