@@ -859,6 +859,8 @@
                 return;
             }
 
+            records.sort((a, b) => new Date(b.date) - new Date(a.date));
+
             const weatherIcons = { Sunny: '☀️', Partly: '⛅', Cloudy: '☁️', Rain: '🌧️' };
 
             container.innerHTML = records.map(r => `
