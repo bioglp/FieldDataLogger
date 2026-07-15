@@ -864,7 +864,8 @@
                 container.innerHTML = '<p style="text-align:center; padding:40px; opacity:0.5; font-size:14px;">Nessun record registrato.</p>';
                 return;
             }
-
+            records.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
             const weatherIcons = { Sunny: '☀️', Partly: '⛅', Cloudy: '☁️', Rain: '🌧️' };
 
             container.innerHTML = records.map(r => `
